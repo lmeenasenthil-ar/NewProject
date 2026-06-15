@@ -4,13 +4,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>VOICE TO TEXT</title>
+    <!-- Premium Google Font: Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
 
         body {
-            font-family: 'Nunito', 'Segoe UI Rounded', 'Quicksand', 'Arial Rounded MT Bold', sans-serif;
-            background: #fdfcf0; /* Soft, warm, calming cream */
-            color: #4a4a4a;
+            font-family: 'Outfit', sans-serif;
+            background: #0f0f13; /* Deep dark background */
+            color: #ffffff;
             min-height: 100vh;
             display: flex;
             justify-content: center;
@@ -19,117 +23,154 @@
         }
 
         .container {
-            background: #ffffff;
-            border-radius: 28px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
-            padding: 28px;
+            background: #18181b; /* Dark card background */
+            border-radius: 32px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+            padding: 32px;
             width: 100%;
             max-width: 600px;
             display: flex;
             flex-direction: column;
             height: 750px;
-            border: 3px solid #f2e9d5; /* Friendly soft border */
+            border: 1px solid #2a2a30;
         }
 
         .header {
             text-align: center;
-            margin-bottom: 20px;
+            margin-bottom: 24px;
             flex-shrink: 0;
         }
 
         h1 {
-            font-size: 28px;
+            font-size: 32px;
             font-weight: 800;
-            color: #ff9f43; /* Warm, playful orange */
+            color: #ffffff;
             margin-bottom: 4px;
+            letter-spacing: -0.5px;
+        }
+
+        h1 span {
+            color: #cbf351; /* Lime Green Accent */
         }
 
         .subtitle {
             font-size: 14px;
-            font-weight: 600;
-            color: #9e9e9e;
+            font-weight: 500;
+            color: #a1a1aa; /* Soft grey */
         }
 
         /* Conversation Container */
         .chat-container {
             flex: 1;
-            background: #ffffff;
-            border: 3px solid #f0f4f8;
-            border-radius: 20px;
-            padding: 16px;
+            background: #121214; /* Slightly darker than container */
+            border: 1px solid #27272a;
+            border-radius: 24px;
+            padding: 20px;
             overflow-y: auto;
-            margin-bottom: 16px;
+            margin-bottom: 20px;
             display: flex;
             flex-direction: column;
             gap: 16px;
         }
 
+        /* Scrollbar styling for a premium feel */
+        .chat-container::-webkit-scrollbar {
+            width: 6px;
+        }
+        .chat-container::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .chat-container::-webkit-scrollbar-thumb {
+            background: #3f3f46;
+            border-radius: 10px;
+        }
+
         .chat-placeholder {
             margin: auto;
             text-align: center;
-            font-size: 15px;
-            font-weight: 600;
+            font-size: 16px;
+            font-weight: 500;
             line-height: 1.6;
             padding: 20px;
-            color: #b0c4de;
-            border: 3px dashed #dbe4ef;
-            border-radius: 16px;
-            background: #f7fbff;
+            color: #71717a;
+            border: 2px dashed #27272a;
+            border-radius: 20px;
+            background: #18181b;
         }
 
         /* Bubbles */
         .bubble {
-            padding: 14px 18px;
-            border-radius: 22px;
-            max-width: 80%;
+            padding: 16px 20px;
+            border-radius: 24px;
+            max-width: 85%;
             position: relative;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
             cursor: pointer;
             display: flex;
             flex-direction: column;
             gap: 6px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            background: #1f1f23; /* Default dark card */
+            border: 1px solid #27272a;
         }
 
         .bubble:hover {
             transform: translateY(-2px);
-            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.06);
+            border-color: #3f3f46;
         }
 
         .bubble-person1 {
             align-self: flex-start;
-            background: #e3f2fd; /* Soft pastel blue */
-            border: 2px solid #bbdefb;
-            border-bottom-left-radius: 6px;
+            border-bottom-left-radius: 8px;
+        }
+        .bubble-person1 .bubble-label {
+            color: #a78bfa; /* Lavender Purple */
         }
 
         .bubble-person2 {
             align-self: flex-end;
-            background: #e8f5e9; /* Soft pastel green */
-            border: 2px solid #c8e6c9;
-            border-bottom-right-radius: 6px;
+            border-bottom-right-radius: 8px;
+        }
+        .bubble-person2 .bubble-label {
+            color: #cbf351; /* Lime Green */
         }
 
-        /* Active styling - gentle pulse effect */
-        .bubble.active {
-            box-shadow: 0 0 0 4px rgba(255, 159, 67, 0.3); /* Warm orange glow */
+        /* Active styling - turning into solid premium cards */
+        .bubble-person1.active {
+            background: #a78bfa;
+            border-color: #a78bfa;
+            box-shadow: 0 8px 24px rgba(167, 139, 250, 0.25);
             transform: scale(1.02);
+        }
+        .bubble-person1.active .bubble-label,
+        .bubble-person1.active .bubble-text {
+            color: #121214;
+        }
+
+        .bubble-person2.active {
+            background: #cbf351;
+            border-color: #cbf351;
+            box-shadow: 0 8px 24px rgba(203, 243, 81, 0.2);
+            transform: scale(1.02);
+        }
+        .bubble-person2.active .bubble-label,
+        .bubble-person2.active .bubble-text {
+            color: #121214;
         }
 
         .bubble-label {
-            font-size: 12px;
-            font-weight: 800;
-            color: #78909c;
+            font-size: 13px;
+            font-weight: 700;
             margin-bottom: 2px;
             align-self: flex-start;
             text-transform: uppercase;
+            letter-spacing: 0.5px;
         }
 
         .bubble-text {
             font-size: 16px;
-            font-weight: 600;
+            font-weight: 500;
             line-height: 1.5;
-            color: #37474f;
+            color: #e4e4e7;
             word-break: break-word;
         }
 
@@ -138,27 +179,32 @@
             flex-shrink: 0;
             display: flex;
             flex-direction: column;
-            gap: 12px;
+            gap: 16px;
         }
 
         textarea {
             width: 100%;
-            height: 60px;
-            padding: 14px;
-            border: 3px solid #e0e0e0;
-            border-radius: 16px;
+            height: 64px;
+            padding: 16px 20px;
+            border: 1px solid #27272a;
+            border-radius: 20px;
             font-family: inherit;
             font-size: 16px;
-            font-weight: 600;
+            font-weight: 500;
             resize: none;
             outline: none;
-            background: #ffffff;
-            color: #4a4a4a;
-            transition: border-color 0.2s;
+            background: #121214;
+            color: #ffffff;
+            transition: all 0.2s;
+        }
+
+        textarea::placeholder {
+            color: #71717a;
         }
 
         textarea:focus {
-            border-color: #ff9f43; /* Focus matching the header orange */
+            border-color: #52525b;
+            background: #18181b;
         }
 
         .send-buttons {
@@ -168,115 +214,122 @@
 
         .btn-send {
             flex: 1;
-            padding: 14px;
+            padding: 16px;
             font-family: inherit;
-            font-size: 15px;
-            font-weight: 800;
+            font-size: 16px;
+            font-weight: 700;
             cursor: pointer;
-            border-radius: 16px;
+            border-radius: 99px; /* Pill shape */
             border: none;
-            transition: transform 0.1s, opacity 0.2s;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            color: #121214; /* Dark text for contrast */
         }
 
         .btn-send-person1 {
-            background: #64b5f6; /* Friendly Blue */
-            color: #ffffff;
+            background: #a78bfa; /* Purple */
         }
 
         .btn-send-person2 {
-            background: #81c784; /* Friendly Green */
-            color: #ffffff;
+            background: #cbf351; /* Lime Green */
         }
 
         .btn-send:hover {
-            opacity: 0.9;
+            transform: translateY(-2px);
+            filter: brightness(1.1);
         }
 
         .btn-send:active {
-            transform: translateY(2px);
-            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            transform: translateY(1px);
         }
 
         /* Controls Panel */
         .controls-section {
             display: flex;
             flex-direction: column;
-            gap: 10px;
-            background: #f8f9fa;
-            padding: 16px;
-            border-radius: 20px;
-            border: 2px solid #eef1f5;
+            gap: 12px;
+            background: #1f1f23;
+            padding: 16px 20px;
+            border-radius: 24px;
         }
 
         .slider-row {
             display: flex;
             align-items: center;
-            gap: 12px;
+            gap: 16px;
         }
 
         .slider-row label {
             width: 60px;
-            font-weight: 800;
-            font-size: 13px;
-            color: #78909c;
+            font-weight: 600;
+            font-size: 14px;
+            color: #a1a1aa;
         }
 
         input[type="range"] {
             flex: 1;
-            accent-color: #ff9f43;
+            accent-color: #ffffff;
             cursor: pointer;
-            height: 6px;
-            background: #e0e0e0;
+            height: 4px;
+            background: #3f3f46;
             border-radius: 4px;
+            -webkit-appearance: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #ffffff;
+            cursor: pointer;
         }
 
         .val-badge {
-            background: #ffffff;
-            color: #ff9f43;
-            font-weight: 800;
-            font-size: 12px;
-            padding: 4px 8px;
-            border-radius: 8px;
-            min-width: 40px;
+            background: #27272a;
+            color: #ffffff;
+            font-weight: 600;
+            font-size: 13px;
+            padding: 4px 10px;
+            border-radius: 12px;
+            min-width: 44px;
             text-align: center;
-            border: 2px solid #ffe0b2;
         }
 
         .global-buttons {
             display: flex;
-            gap: 8px;
+            gap: 12px;
             margin-top: 4px;
         }
 
         .btn-global {
             flex: 1;
-            padding: 10px;
-            border-radius: 12px;
+            padding: 12px;
+            border-radius: 16px;
             font-family: inherit;
-            font-size: 13px;
-            font-weight: 800;
+            font-size: 14px;
+            font-weight: 600;
             cursor: pointer;
-            background: #ffffff;
-            color: #546e7a;
-            border: 2px solid #cfd8dc;
+            background: #27272a;
+            color: #e4e4e7;
+            border: none;
             transition: all 0.2s;
         }
 
         .btn-global:hover {
-            background: #eceff1;
-            border-color: #b0bec5;
+            background: #3f3f46;
+            color: #ffffff;
         }
 
         .status-bar {
             text-align: center;
             font-size: 13px;
-            font-weight: 800;
-            padding: 8px;
-            border-radius: 12px;
-            background: #f0f4f8;
-            color: #78909c;
-            border: 2px solid #e2e8f0;
+            font-weight: 600;
+            padding: 10px;
+            border-radius: 16px;
+            background: #121214;
+            color: #a1a1aa;
+            border: 1px solid #27272a;
         }
     </style>
 </head>
@@ -284,7 +337,7 @@
 
 <div class="container">
     <div class="header">
-        <h1>VOICE TO TEXT</h1>
+        <h1>VOICE TO <span>TEXT</span></h1>
         <div class="subtitle">Click any message to play</div>
     </div>
 
