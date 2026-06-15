@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Text to Speech (Live Splitter)</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #e8f0f7;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .card {
+            background: #f7fbff;
+            border-radius: 18px;
+            box-shadow: 0 4px 20px rgba(90,140,200,0.12);
+            padding: 24px;
+            width: 100%;
+            max-width: 500px;
+            border: 2px solid #cde0f5;
+            display: flex;
+            flex-direction: column;
+            height: 680px;
+        }
+
+        .header {
+            margin-bottom: 16px;
+            text-align: center;
+            flex-shrink: 0;
+        }
+
+        h1 {
+            font-size: 24px;
+            color: #2c4a6e;
+            margin-bottom: 4px;
+        }
+
+        h1 span { color: #5a8fc8; }
+
+        .subtitle {
+            color: #7a9bbc;
+            font-size: 13px;
+        }
+
+        /* Input section */
+        .input-section {
+            flex-shrink: 0;
+            margin-bottom: 16px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            font-size: 13px;
+            color: #4c6b8c;
+            margin-bottom: 6px;
+        }
+
+        textarea {
+            width: 100%;
+            height: 120px;
+            padding: 12px 14px;
+            border: 2px solid #b8d4ec;
+            border-radius: 12px;
+            font-size: 15px;
+            font-family: inherit;
+            resize: none;
+            outline: none;
+            color: #2c3e50;
+            background: #ffffff;
+            transition: border-color 0.2s;
+            line-height: 1.4;
+        }
+
+        textarea:focus { border-color: #5a8fc8; }
+
+        /* Lines Container */
+        .lines-container-wrapper {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+            margin-bottom: 16px;
+        }
+
+        .lines-list {
+            flex: 1;
+            background: #ffffff;
+            border: 2px solid #ddeef9;
+            border-radius: 12px;
+            padding: 12px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .placeholder {
+            margin: auto;
+            color: #a5c2eb;
+            text-align: center;
+            font-size: 14px;
+            line-height: 1.5;
+            padding: 20px;
+        }
+
+        /* Interactive line rows */
+        .line-row {
+            background: #edf5fd;
+            border: 1px solid #d2e4f6;
+            border-radius: 8px;
+            padding: 10px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .line-row:hover {
+            background: #e3effc;
+            border-color: #bad3f0;
+        }
+
+        .line-row.active {
+            background: #d4e7f9;
+            border-color: #5a8fc8;
+            box-shadow: 0 0 8px rgba(90, 143, 200, 0.3);
+        }
+
+        .line-num {
+            font-size: 11px;
+            font-weight: 700;
+            color: #8faecf;
+            background: #ffffff;
+            border: 1px solid #d5e6f5;
+            padding: 2px 6px;
+            border-radius: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            flex-shrink: 0;
+        }
+
+        .line-text {
+            color: #2c4a6e;
+            font-size: 14px;
+            line-height: 1.4;
+            word-break: break-word;
+            flex: 1;
+        }
+
+        .line-play-icon {
+            color: #5a8fc8;
+            font-size: 14px;
+            flex-shrink: 0;
+            background: #ffffff;
+            border: 1px solid #d5e6f5;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .line-row.active .line-play-icon {
+            background: #5a8fc8;
+            color: white;
+            border-color: #5a8fc8;
+            content: '🔊';
+        }
+
+        /* Controls Panel */
+        .controls-section {
+            flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            background: #edf3fa;
+            padding: 12px;
+            border-radius: 12px;
+            border: 1px solid #d5e4f2;
+        }
+
+        .slider-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .slider-row label {
+            width: 55px;
+            font-weight: 600;
+            font-size: 12px;
+            color: #4c6b8c;
+        }
+
+        input[type="range"] {
+            flex: 1;
+            accent-color: #5a8fc8;
+            cursor: pointer;
+        }
+
+        .val-badge {
+            background: #ffffff;
+            color: #3a6a9a;
+            font-weight: 700;
+            font-size: 11px;
+            padding: 2px 6px;
+            border-radius: 4px;
+            min-width: 30px;
+            text-align: center;
+            border: 1px solid #c8dcf0;
+        }
+
+        .global-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-global {
+            flex: 1;
+            padding: 8px;
+            border: none;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: opacity 0.2s;
+            color: white;
+        }
+
+        .btn-global:hover { opacity: 0.9; }
+
+        .btn-pause { background: #7ab8a0; }
+        .btn-stop { background: #a07ab8; }
+
+        .status-bar {
+            text-align: center;
+            font-size: 13px;
+            font-weight: 500;
+            color: #6a8ba8;
+            margin-top: 4px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <div class="header">
+        <h1>Text to Speech <span>Live Splitter</span></h1>
+        <p class="subtitle">Type/paste text above & click any line below to hear it</p>
+    </div>
+
+    <!-- Input Box -->
+    <div class="input-section">
+        <label>📝 Type or Paste Text Here</label>
+        <textarea id="text-input" placeholder="Enter text here... each line break creates a new clickable line below." oninput="updateLines()"></textarea>
+    </div>
+
+    <!-- Live Line Rows -->
+    <div class="lines-container-wrapper">
+        <label>⚡ Click a line to speak:</label>
+        <div class="lines-list" id="lines-container">
+            <!-- Populated live via JS -->
+        </div>
+    </div>
+
+    <!-- Controls Panel -->
+    <div class="controls-section">
+        <div class="slider-row">
+            <label>🔊 Volume</label>
+            <input type="range" id="volume" min="0" max="1" step="0.1" value="1"
+                oninput="document.getElementById('vol-val').textContent=parseFloat(this.value).toFixed(1)">
+            <span class="val-badge" id="vol-val">1.0</span>
+        </div>
+
+        <div class="slider-row">
+            <label>⚡ Speed</label>
+            <input type="range" id="rate" min="0.5" max="2" step="0.1" value="1"
+                oninput="document.getElementById('rate-val').textContent=parseFloat(this.value).toFixed(1)">
+            <span class="val-badge" id="rate-val">1.0</span>
+        </div>
+
+        <div class="global-buttons">
+            <button class="btn-global btn-pause" id="pause-btn" onclick="togglePause()">⏸ Pause</button>
+            <button class="btn-global btn-stop" onclick="stopAudio()">⏹ Stop</button>
+        </div>
+    </div>
+
+    <div class="status-bar" id="status">Ready</div>
+</div>
+
+<script>
+    const synth = window.speechSynthesis;
+    let isPaused = false;
+    let currentPlayingIndex = null;
+    let lineData = [];
+
+    // Save text state in localStorage so it persists on refresh
+    window.addEventListener('DOMContentLoaded', () => {
+        const savedText = localStorage.getItem('tts_live_text');
+        if (savedText) {
+            document.getElementById('text-input').value = savedText;
+        }
+        updateLines();
+    });
+
+    function escapeHTML(str) {
+        return str.replace(/[&<>'"]/g, 
+            tag => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                "'": '&#39;',
+                '"': '&quot;'
+            }[tag] || tag)
+        );
+    }
+
+    function updateLines() {
+        const text = document.getElementById('text-input').value;
+        localStorage.setItem('tts_live_text', text);
+
+        const container = document.getElementById('lines-container');
+        container.innerHTML = '';
+        
+        // Split by line breaks, trim, and filter out empty lines
+        lineData = text.split(/\r?\n/).map(line => line.trim()).filter(line => line.length > 0);
+        
+        if (lineData.length === 0) {
+            container.innerHTML = `
+                <div class="placeholder">
+                    Type or paste text in the box above.<br>
+                    It will split into lines here automatically!
+                </div>
+            `;
+            return;
+        }
+        
+        lineData.forEach((line, index) => {
+            const row = document.createElement('div');
+            const isActive = currentPlayingIndex === index;
+            row.className = `line-row ${isActive ? 'active' : ''}`;
+            row.id = `line-${index}`;
+            row.onclick = () => playLine(index, line);
+            
+            row.innerHTML = `
+                <span class="line-num">Line ${index + 1}</span>
+                <span class="line-text">${escapeHTML(line)}</span>
+                <span class="line-play-icon">${isActive ? '🔊' : '▶'}</span>
+            `;
+            container.appendChild(row);
+        });
+    }
+
+    function setStatus(msg) {
+        document.getElementById('status').textContent = msg;
+    }
+
+    function getEnglishVoice() {
+        const voices = synth.getVoices();
+        return voices.find(v => v.lang.startsWith('en') && v.localService) ||
+               voices.find(v => v.lang.startsWith('en')) ||
+               null;
+    }
+
+    function playLine(index, text) {
+        if (currentPlayingIndex === index) {
+            togglePause();
+            return;
+        }
+
+        synth.cancel();
+        isPaused = false;
+        document.getElementById('pause-btn').textContent = '⏸ Pause';
+
+        currentPlayingIndex = index;
+        updateLines();
+
+        const utter = new SpeechSynthesisUtterance(text);
+        const voice = getEnglishVoice();
+        if (voice) utter.voice = voice;
+        utter.lang   = 'en-US';
+        utter.volume = parseFloat(document.getElementById('volume').value);
+        utter.rate   = parseFloat(document.getElementById('rate').value);
+        utter.pitch  = 1;
+
+        utter.onstart = () => setStatus(`🔊 Reading line ${index + 1}...`);
+        utter.onend = () => {
+            currentPlayingIndex = null;
+            isPaused = false;
+            updateLines();
+            setStatus('✅ Done!');
+        };
+        utter.onerror = (e) => {
+            if (e.error !== 'interrupted') {
+                setStatus('❌ Error: ' + e.error);
+                currentPlayingIndex = null;
+                isPaused = false;
+                updateLines();
+            }
+        };
+
+        synth.speak(utter);
+    }
+
+    function togglePause() {
+        if (!synth.speaking) return;
+        if (!isPaused) {
+            synth.pause();
+            isPaused = true;
+            setStatus('⏸ Paused');
+            document.getElementById('pause-btn').textContent = '▶ Resume';
+        } else {
+            synth.resume();
+            isPaused = false;
+            setStatus(`🔊 Reading line ${currentPlayingIndex + 1}...`);
+            document.getElementById('pause-btn').textContent = '⏸ Pause';
+        }
+    }
+
+    function stopAudio() {
+        synth.cancel();
+        isPaused = false;
+        currentPlayingIndex = null;
+        document.getElementById('pause-btn').textContent = '⏸ Pause';
+        updateLines();
+        setStatus('⏹ Stopped');
+    }
+</script>
+
+</body>
+</html>

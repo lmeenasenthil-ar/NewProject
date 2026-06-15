@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VOICE TO TEXT</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Nunito', 'Segoe UI Rounded', 'Quicksand', 'Arial Rounded MT Bold', sans-serif;
+            background: #fdfcf0; /* Soft, warm, calming cream */
+            color: #4a4a4a;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: #ffffff;
+            border-radius: 28px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+            padding: 28px;
+            width: 100%;
+            max-width: 600px;
+            display: flex;
+            flex-direction: column;
+            height: 750px;
+            border: 3px solid #f2e9d5; /* Friendly soft border */
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+            flex-shrink: 0;
+        }
+
+        h1 {
+            font-size: 28px;
+            font-weight: 800;
+            color: #ff9f43; /* Warm, playful orange */
+            margin-bottom: 4px;
+        }
+
+        .subtitle {
+            font-size: 14px;
+            font-weight: 600;
+            color: #9e9e9e;
+        }
+
+        /* Conversation Container */
+        .chat-container {
+            flex: 1;
+            background: #ffffff;
+            border: 3px solid #f0f4f8;
+            border-radius: 20px;
+            padding: 16px;
+            overflow-y: auto;
+            margin-bottom: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .chat-placeholder {
+            margin: auto;
+            text-align: center;
+            font-size: 15px;
+            font-weight: 600;
+            line-height: 1.6;
+            padding: 20px;
+            color: #b0c4de;
+            border: 3px dashed #dbe4ef;
+            border-radius: 16px;
+            background: #f7fbff;
+        }
+
+        /* Bubbles */
+        .bubble {
+            padding: 14px 18px;
+            border-radius: 22px;
+            max-width: 80%;
+            position: relative;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .bubble:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.06);
+        }
+
+        .bubble-person1 {
+            align-self: flex-start;
+            background: #e3f2fd; /* Soft pastel blue */
+            border: 2px solid #bbdefb;
+            border-bottom-left-radius: 6px;
+        }
+
+        .bubble-person2 {
+            align-self: flex-end;
+            background: #e8f5e9; /* Soft pastel green */
+            border: 2px solid #c8e6c9;
+            border-bottom-right-radius: 6px;
+        }
+
+        /* Active styling - gentle pulse effect */
+        .bubble.active {
+            box-shadow: 0 0 0 4px rgba(255, 159, 67, 0.3); /* Warm orange glow */
+            transform: scale(1.02);
+        }
+
+        .bubble-label {
+            font-size: 12px;
+            font-weight: 800;
+            color: #78909c;
+            margin-bottom: 2px;
+            align-self: flex-start;
+            text-transform: uppercase;
+        }
+
+        .bubble-text {
+            font-size: 16px;
+            font-weight: 600;
+            line-height: 1.5;
+            color: #37474f;
+            word-break: break-word;
+        }
+
+        /* Input Panel */
+        .input-section {
+            flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        textarea {
+            width: 100%;
+            height: 60px;
+            padding: 14px;
+            border: 3px solid #e0e0e0;
+            border-radius: 16px;
+            font-family: inherit;
+            font-size: 16px;
+            font-weight: 600;
+            resize: none;
+            outline: none;
+            background: #ffffff;
+            color: #4a4a4a;
+            transition: border-color 0.2s;
+        }
+
+        textarea:focus {
+            border-color: #ff9f43; /* Focus matching the header orange */
+        }
+
+        .send-buttons {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn-send {
+            flex: 1;
+            padding: 14px;
+            font-family: inherit;
+            font-size: 15px;
+            font-weight: 800;
+            cursor: pointer;
+            border-radius: 16px;
+            border: none;
+            transition: transform 0.1s, opacity 0.2s;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .btn-send-person1 {
+            background: #64b5f6; /* Friendly Blue */
+            color: #ffffff;
+        }
+
+        .btn-send-person2 {
+            background: #81c784; /* Friendly Green */
+            color: #ffffff;
+        }
+
+        .btn-send:hover {
+            opacity: 0.9;
+        }
+
+        .btn-send:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        /* Controls Panel */
+        .controls-section {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            background: #f8f9fa;
+            padding: 16px;
+            border-radius: 20px;
+            border: 2px solid #eef1f5;
+        }
+
+        .slider-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .slider-row label {
+            width: 60px;
+            font-weight: 800;
+            font-size: 13px;
+            color: #78909c;
+        }
+
+        input[type="range"] {
+            flex: 1;
+            accent-color: #ff9f43;
+            cursor: pointer;
+            height: 6px;
+            background: #e0e0e0;
+            border-radius: 4px;
+        }
+
+        .val-badge {
+            background: #ffffff;
+            color: #ff9f43;
+            font-weight: 800;
+            font-size: 12px;
+            padding: 4px 8px;
+            border-radius: 8px;
+            min-width: 40px;
+            text-align: center;
+            border: 2px solid #ffe0b2;
+        }
+
+        .global-buttons {
+            display: flex;
+            gap: 8px;
+            margin-top: 4px;
+        }
+
+        .btn-global {
+            flex: 1;
+            padding: 10px;
+            border-radius: 12px;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 800;
+            cursor: pointer;
+            background: #ffffff;
+            color: #546e7a;
+            border: 2px solid #cfd8dc;
+            transition: all 0.2s;
+        }
+
+        .btn-global:hover {
+            background: #eceff1;
+            border-color: #b0bec5;
+        }
+
+        .status-bar {
+            text-align: center;
+            font-size: 13px;
+            font-weight: 800;
+            padding: 8px;
+            border-radius: 12px;
+            background: #f0f4f8;
+            color: #78909c;
+            border: 2px solid #e2e8f0;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>VOICE TO TEXT</h1>
+        <div class="subtitle">Click any message to play</div>
+    </div>
+
+    <!-- Chat container list -->
+    <div class="chat-container" id="chat-container">
+        <!-- Messages loaded here -->
+    </div>
+
+    <!-- Input and Controls -->
+    <div class="input-section">
+        <textarea id="text-input" placeholder="Type here..."></textarea>
+        
+        <div class="send-buttons">
+            <button class="btn-send btn-send-person1" onclick="sendMessage('Person 1')">Send (Person 1)</button>
+            <button class="btn-send btn-send-person2" onclick="sendMessage('Person 2')">Send (Person 2)</button>
+        </div>
+
+        <div class="controls-section">
+            <div class="slider-row">
+                <label>Volume</label>
+                <input type="range" id="volume" min="0" max="1" step="0.1" value="1"
+                    oninput="document.getElementById('vol-val').textContent=parseFloat(this.value).toFixed(1)">
+                <span class="val-badge" id="vol-val">1.0</span>
+            </div>
+
+            <div class="slider-row">
+                <label>Speed</label>
+                <input type="range" id="rate" min="0.5" max="2" step="0.1" value="1"
+                    oninput="document.getElementById('rate-val').textContent=parseFloat(this.value).toFixed(1)">
+                <span class="val-badge" id="rate-val">1.0</span>
+            </div>
+
+            <div class="global-buttons">
+                <button class="btn-global" id="pause-btn" onclick="togglePause()">Pause</button>
+                <button class="btn-global" onclick="stopAudio()">Stop</button>
+                <button class="btn-global" onclick="clearChat()">Clear Chat</button>
+            </div>
+        </div>
+
+        <div class="status-bar" id="status">Ready</div>
+    </div>
+</div>
+
+<script>
+    const synth = window.speechSynthesis;
+    let isPaused = false;
+    let currentPlayingId = null;
+    let messages = [];
+
+    // Attempt to load available voices early
+    if (speechSynthesis.onvoiceschanged !== undefined) {
+      speechSynthesis.onvoiceschanged = () => { synth.getVoices(); };
+    }
+
+    // Load messages from localStorage on start
+    window.addEventListener('DOMContentLoaded', () => {
+        const saved = localStorage.getItem('kid_tts_messages');
+        if (saved) {
+            try {
+                messages = JSON.parse(saved);
+            } catch(e) {
+                messages = [];
+            }
+        }
+        renderChat();
+    });
+
+    // Enter key sends as Person 1 by default (or they can click the button)
+    document.getElementById('text-input').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault();
+            sendMessage('Person 1');
+        }
+    });
+
+    function saveMessages() {
+        localStorage.setItem('kid_tts_messages', JSON.stringify(messages));
+    }
+
+    function renderChat() {
+        const container = document.getElementById('chat-container');
+        container.innerHTML = '';
+
+        if (messages.length === 0) {
+            container.innerHTML = `
+                <div class="chat-placeholder">
+                    Hello! 😊<br><br>
+                    Type a message below and click<br>
+                    "Send (Person 1)" or "Send (Person 2)"
+                </div>
+            `;
+            return;
+        }
+
+        messages.forEach(msg => {
+            const bubble = document.createElement('div');
+            // Clean up class name for CSS matching
+            const roleClass = msg.sender === 'Person 1' ? 'person1' : 'person2';
+            bubble.className = `bubble bubble-${roleClass} ${currentPlayingId === msg.id ? 'active' : ''}`;
+            bubble.id = `msg-${msg.id}`;
+            bubble.onclick = () => playBubble(msg.id, msg.text);
+
+            bubble.innerHTML = `
+                <span class="bubble-label">${msg.sender}</span>
+                <span class="bubble-text">${escapeHTML(msg.text)}</span>
+            `;
+            container.appendChild(bubble);
+        });
+
+        container.scrollTop = container.scrollHeight;
+    }
+
+    function escapeHTML(str) {
+        return str.replace(/[&<>'"]/g, 
+            tag => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                "'": '&#39;',
+                '"': '&quot;'
+            }[tag] || tag)
+        );
+    }
+
+    function sendMessage(sender) {
+        const input = document.getElementById('text-input');
+        const textVal = input.value.trim();
+        if (!textVal) return;
+
+        const newMsg = {
+            id: Date.now() + Math.random().toString(36).substr(2, 9),
+            sender: sender,
+            text: textVal
+        };
+        messages.push(newMsg);
+
+        saveMessages();
+        renderChat();
+        input.value = '';
+        
+        setStatus(`Added message for ${sender}`);
+        
+        // Auto-play the new message immediately
+        playBubble(newMsg.id, newMsg.text);
+    }
+
+    function clearChat() {
+        stopAudio();
+        messages = [];
+        saveMessages();
+        renderChat();
+        setStatus('Chat cleared');
+    }
+
+    function setStatus(msg) {
+        document.getElementById('status').textContent = msg;
+    }
+
+    function getEnglishVoice() {
+        const voices = synth.getVoices();
+        
+        // 1. Try to find a high-quality human/natural voice first
+        const naturalVoice = voices.find(v => 
+            v.lang.startsWith('en') && 
+            (v.name.toLowerCase().includes('natural') || 
+             v.name.toLowerCase().includes('online') || 
+             v.name.toLowerCase().includes('google') ||
+             v.name.toLowerCase().includes('premium'))
+        );
+        if (naturalVoice) return naturalVoice;
+
+        // 2. Fallback to any local English voice
+        return voices.find(v => v.lang.startsWith('en') && v.localService) ||
+               voices.find(v => v.lang.startsWith('en')) ||
+               null;
+    }
+
+    function playBubble(id, text) {
+        if (currentPlayingId === id) {
+            togglePause();
+            return;
+        }
+
+        synth.cancel();
+        isPaused = false;
+        document.getElementById('pause-btn').textContent = 'Pause';
+
+        currentPlayingId = id;
+        renderChat();
+
+        const utter = new SpeechSynthesisUtterance(text);
+        const voice = getEnglishVoice();
+        if (voice) utter.voice = voice;
+        utter.lang   = 'en-US';
+        utter.volume = parseFloat(document.getElementById('volume').value);
+        utter.rate   = parseFloat(document.getElementById('rate').value);
+        utter.pitch  = 1;
+
+        utter.onstart = () => setStatus('🔊 Speaking...');
+        utter.onend = () => {
+            currentPlayingId = null;
+            isPaused = false;
+            renderChat();
+            setStatus('Ready');
+        };
+        utter.onerror = (e) => {
+            if (e.error !== 'interrupted') {
+                setStatus('Error: ' + e.error);
+                currentPlayingId = null;
+                isPaused = false;
+                renderChat();
+            }
+        };
+
+        synth.speak(utter);
+    }
+
+    function togglePause() {
+        if (!synth.speaking) return;
+        if (!isPaused) {
+            synth.pause();
+            isPaused = true;
+            setStatus('Paused');
+            document.getElementById('pause-btn').textContent = 'Resume';
+        } else {
+            synth.resume();
+            isPaused = false;
+            setStatus('🔊 Speaking...');
+            document.getElementById('pause-btn').textContent = 'Pause';
+        }
+    }
+
+    function stopAudio() {
+        synth.cancel();
+        isPaused = false;
+        currentPlayingId = null;
+        document.getElementById('pause-btn').textContent = 'Pause';
+        renderChat();
+        setStatus('Ready');
+    }
+</script>
+
+</body>
+</html>
